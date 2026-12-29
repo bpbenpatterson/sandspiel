@@ -12,6 +12,7 @@ import { functions, storage } from "../api.js";
 import SignInButton from "./signinButton.js";
 import { svgToImageData, rgbaToSpecies } from "../convertSVG";
 import { fetchVotedIds } from "../votes.js";
+import { saveScene, loadScene } from "../sceneFile.js";
 
 import Menu from "./menu";
 
@@ -71,7 +72,9 @@ class Index extends React.Component {
       dataURL: {},
       currentSubmission: null,
       selectedElement: Species.Water,
+      status: "",
     };
+    this.fileInput = React.createRef();
     window.UI = this;
     //if we start in the background, pause;
     if (
@@ -293,6 +296,29 @@ class Index extends React.Component {
       });
   }
 
+  saveLocal() {
+    const filename = saveScene(universe);
+    this.setState({ status: `Saved ${filename}` });
+  }
+
+  async loadLocal(event) {
+    const input = event.target;
+    const file = input.files && input.files[0];
+    if (!file) return;
+    try {
+      const info = loadScene(universe, await file.text());
+      window.stopboot = true;
+      this.setState({
+        status: info.resized
+          ? `Loaded (cropped to ${info.copiedW}x${info.copiedH})`
+          : "Scene loaded",
+      });
+    } catch (error) {
+      this.setState({ status: error.message || "Could not load scene" });
+    }
+    if (input) input.value = "";
+  }
+
   async loadSVG(svgString) {
     const imgData = await svgToImageData(svgString);
 
@@ -499,6 +525,20 @@ class Index extends React.Component {
           </>
         )}
 
+        <button onClick={() => this.saveLocal()} title="Download current scene">Save</button>
+        <button
+          onClick={() => this.fileInput.current.click()}
+          title="Load a saved scene"
+        >
+          Load
+        </button>
+        <input
+          type="file"
+          accept=".sandspiel,application/json"
+          ref={this.fileInput}
+          style={{ display: "none" }}
+          onChange={(e) => this.loadLocal(e)}
+        />
         <button onClick={() => this.reset()}>Reset</button>
         <Link
           to={{
@@ -508,6 +548,19 @@ class Index extends React.Component {
         >
           <button>Info</button>
         </Link>
+
+        {this.state.status && (
+          <div
+            style={{
+              width: "100%",
+              fontSize: 12,
+              padding: "2px 4px",
+              overflowWrap: "anywhere",
+            }}
+          >
+            {this.state.status}
+          </div>
+        )}
 
         {/* {paused && <button onClick={() => universe.tick()}>Tick</button>} */}
         <span className="sizes">
