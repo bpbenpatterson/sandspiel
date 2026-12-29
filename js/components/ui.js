@@ -81,10 +81,7 @@ class Index extends React.Component {
     this.fileInput = React.createRef();
     window.UI = this;
     //if we start in the background, pause;
-    if (
-      this.props.location.pathname !== "/" &&
-      this.props.location.pathname !== "/school"
-    ) {
+    if (/\/(browse|info|school)(\/|$)/.test(this.props.location.pathname)) {
       window.setTimeout(() => this.pause(), 50);
     }
 

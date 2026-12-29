@@ -1,22 +1,5 @@
-import * as Sentry from "@sentry/browser";
-import { Integrations } from "@sentry/tracing";
-import { Wasm as WasmIntegration } from "@sentry/wasm";
 import { boot } from "./boot";
 import { getResolution } from "./resolution";
-if (!window.location.host.startsWith("localhost")) {
-  Sentry.init({
-    dsn: "https://4bf8c3ab764f40569d573fc4021efe40@o40136.ingest.sentry.io/1331284",
-
-    // Alternatively, use `process.env.npm_package_version` for a dynamic release version
-    // if your build tool supports it.
-    integrations: [new Integrations.BrowserTracing(), new WasmIntegration()],
-
-    // Set tracesSampleRate to 1.0 to capture 100%
-    // of transactions for performance monitoring.
-    // We recommend adjusting this value in production
-    tracesSampleRate: 0.01,
-  });
-}
 
 import "./api";
 import { Universe } from "../crate/pkg";
@@ -56,20 +39,6 @@ if (mobileAndTabletcheck()) {
   window.onbeforeunload = function () {
     return true;
   };
-}
-
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker
-      .register("/service-worker.js")
-      .then((registration) => {
-        console.log("SW registered: ", registration);
-        fetch("index.html"); // refresh cache (?)
-      })
-      .catch((registrationError) => {
-        console.log("SW registration failed: ", registrationError);
-      });
-  });
 }
 
 const UI_WIDTH = 200;
