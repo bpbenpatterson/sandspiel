@@ -2,6 +2,10 @@
 
 This is a local fork of [MaxBittker/sandspiel](https://github.com/MaxBittker/sandspiel) (MIT, commit `9936e06`).
 
+## Hosted
+
+Live at **https://bpbenpatterson.github.io/sandspiel/** (GitHub Pages, free, hosted on GitHub — not this PC). `.github/workflows/deploy-pages.yml` builds the optimized release WASM + static bundle and deploys on every push to `master`.
+
 ## Run
 
 ```bash
