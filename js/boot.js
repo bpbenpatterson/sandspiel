@@ -4,7 +4,7 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function boot(width, height) {
+async function boot(width, height, cellScale = 1) {
   //   for (let r = 0; r <= width * 1.7; r += 28) {
   //     for (let s = 6; s >= 1; s -= 1) {
   //       let rr = r - s * 4;
@@ -23,27 +23,28 @@ async function boot(width, height) {
   //     );
   //     await sleep(2);
   //   }
-  for (let x = 5; x <= width - 5; x += 10) {
+  const stepX = Math.max(4, Math.round(10 * cellScale));
+  const floorOffset = 40 * cellScale;
+  const floorAmp = 5 * cellScale;
+  const waveLength = 20 * cellScale;
+  for (let x = 5 * cellScale; x <= width - 5 * cellScale; x += stepX) {
     window.u.paint(
       x,
-      Math.floor(height - 40 + 5 * Math.sin(x / 20)),
-      Math.random() * 6 + 10,
+      Math.floor(height - floorOffset + floorAmp * Math.sin(x / waveLength)),
+      (Math.random() * 6 + 10) * cellScale,
       Species.Sand
     );
-    // window.u.paint(
-    //   width - x,
-    //   Math.floor(height - 40 + 5 * Math.sin(x / 20)),
-    //   Math.random() * 6 + 10,
-    //   Species.Sand
-    // );
     if (window.stopboot) return;
     await sleep(16);
   }
-  for (let x = 40; x <= width - 40; x += 50 + Math.random() * 10) {
+  const seedStep = (50 + Math.random() * 10) * cellScale;
+  const seedStart = 40 * cellScale;
+  const seedWave = 20 * cellScale;
+  for (let x = seedStart; x <= width - seedStart; x += seedStep) {
     window.u.paint(
       x,
-      Math.floor(height / 2 + 20 * Math.sin(x / 20)),
-      6,
+      Math.floor(height / 2 + seedWave * Math.sin(x / waveLength)),
+      6 * cellScale,
       Species.Seed
     );
     if (window.stopboot) return;

@@ -2,6 +2,7 @@ import * as Sentry from "@sentry/browser";
 import { Integrations } from "@sentry/tracing";
 import { Wasm as WasmIntegration } from "@sentry/wasm";
 import { boot } from "./boot";
+import { getResolution } from "./resolution";
 if (!window.location.host.startsWith("localhost")) {
   Sentry.init({
     dsn: "https://4bf8c3ab764f40569d573fc4021efe40@o40136.ingest.sentry.io/1331284",
@@ -72,7 +73,7 @@ if ("serviceWorker" in navigator) {
 }
 
 const UI_WIDTH = 200;
-const TARGET_CELLS = 300 * 300;
+const { targetCells: TARGET_CELLS, cellScale } = getResolution();
 const availWidth = Math.max(1, window.innerWidth - UI_WIDTH);
 const availHeight = Math.max(1, window.innerHeight);
 const aspect = availWidth / availHeight;
@@ -117,7 +118,7 @@ renderLoop();
 window.u = universe;
 
 if (!isBench) {
-  boot(width, height);
+  boot(width, height, cellScale);
 }
 
 function reset() {

@@ -13,6 +13,7 @@ import SignInButton from "./signinButton.js";
 import { svgToImageData, rgbaToSpecies } from "../convertSVG";
 import { fetchVotedIds } from "../votes.js";
 import { saveScene, loadScene } from "../sceneFile.js";
+import { getResolution, setPreset } from "../resolution.js";
 
 import Menu from "./menu";
 
@@ -58,7 +59,10 @@ const ElementButton = (name, selectedElement, setElement) => {
   );
 };
 
-let sizeMap = [1, 3, 7, 19, 39];
+const { preset: initialPreset, cellScale } = getResolution();
+let sizeMap = [1, 3, 7, 19, 39].map((v) =>
+  Math.max(1, Math.round(v * cellScale))
+);
 
 class Index extends React.Component {
   constructor(props) {
@@ -518,6 +522,17 @@ class Index extends React.Component {
           </>
         )}
 
+        <select
+          aria-label="Simulation resolution"
+          title="Simulation resolution (reloads the canvas)"
+          defaultValue={initialPreset}
+          onChange={(e) => setPreset(e.target.value)}
+          style={{ height: 30, fontSize: 16, flexGrow: 1 }}
+        >
+          <option value="coarse">Coarse</option>
+          <option value="standard">Standard</option>
+          <option value="fine">Fine</option>
+        </select>
         <button onClick={() => this.saveLocal()} title="Download current scene">Save</button>
         <button
           onClick={() => this.fileInput.current.click()}

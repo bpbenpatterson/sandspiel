@@ -31,6 +31,7 @@ Then open **http://localhost:8080/**.
 - **Full-bleed layout**: removed the blank AdSense column (`index.html`) and made both canvases fill the viewport beside the 200px sidebar (`js/layout.js`). The simulation grid is computed from the viewport aspect ratio with ~90,000 cells (`js/index.js`), so cells stay square; resizing the window preserves their aspect ratio instead of stretching them.
 - **Row-major grid**: `crate/src/lib.rs` indexes cells as `y * width + x` (upstream used `x * height + y`), with matching changes in `js/glsl/sand.glsl`, `js/glsl/gradientSubtract.glsl`, and `js/components/ui.js`. This makes non-square grids render and simulate without texture shearing and removes upstream's transpose hacks.
 - **Local scene Save / Load**: `Save` downloads a `.sandspiel` JSON file containing exact cell bytes; `Load` restores it (with undo support and cropping if the window size changed). Upstream Upload/Browse still require Firebase.
+- **Selectable resolution**: a Coarse / Standard / Fine dropdown (`js/resolution.js`) sets ~60k / 90k / 180k cells via `localStorage` and reloads the page to rebuild the grid. Brush sizes (`sizeMap`) and initial seeding (`js/boot.js`) scale with `sqrt(cells / 90000)` so the feel stays consistent.
 
 ## Known offline limitations
 
