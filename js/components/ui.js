@@ -12,6 +12,7 @@ import { functions, storage } from "../api.js";
 import SignInButton from "./signinButton.js";
 import { svgToImageData, rgbaToSpecies } from "../convertSVG";
 import { fetchVotedIds } from "../votes.js";
+import { saveScene, loadScene } from "../sceneFile.js";
 
 import Menu from "./menu";
 
@@ -71,7 +72,9 @@ class Index extends React.Component {
       dataURL: {},
       currentSubmission: null,
       selectedElement: Species.Water,
+      status: "",
     };
+    this.fileInput = React.createRef();
     window.UI = this;
     //if we start in the background, pause;
     if (
@@ -185,16 +188,14 @@ class Index extends React.Component {
     canvas.width = width;
 
     // fill imgData with data from cells
-    // transpose for historical compatability
-    for (let x = 0; x < width; x++) {
-      for (let y = 0; y < height; y++) {
-        let cell_index = (y + x * height) * 4;
-        let img_index = (x + y * width) * 4;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        let idx = (x + y * width) * 4;
         for (var i = 0; i < 4; i++) {
           if (i % 4 == 3) {
-            imgData.data[img_index + i] = 255;
+            imgData.data[idx + i] = 255;
           } else {
-            imgData.data[img_index + i] = cells[cell_index + i];
+            imgData.data[idx + i] = cells[idx + i];
           }
         }
       }
@@ -293,6 +294,29 @@ class Index extends React.Component {
       });
   }
 
+  saveLocal() {
+    const filename = saveScene(universe);
+    this.setState({ status: `Saved ${filename}` });
+  }
+
+  async loadLocal(event) {
+    const input = event.target;
+    const file = input.files && input.files[0];
+    if (!file) return;
+    try {
+      const info = loadScene(universe, await file.text());
+      window.stopboot = true;
+      this.setState({
+        status: info.resized
+          ? `Loaded (cropped to ${info.copiedW}x${info.copiedH})`
+          : "Scene loaded",
+      });
+    } catch (error) {
+      this.setState({ status: error.message || "Could not load scene" });
+    }
+    if (input) input.value = "";
+  }
+
   async loadSVG(svgString) {
     const imgData = await svgToImageData(svgString);
 
@@ -368,11 +392,6 @@ class Index extends React.Component {
                   canvas.width = width;
                   canvas.height = height;
                   var ctx = canvas.getContext("2d");
-
-                  ctx.translate(canvas.width / 2, canvas.height / 2);
-                  ctx.rotate((-90 * Math.PI) / 180);
-                  ctx.scale(-1, 1.0);
-                  ctx.translate(-canvas.width / 2, -canvas.height / 2);
 
                   ctx.drawImage(img, 0, 0);
                   var imgData = ctx.getImageData(
@@ -499,6 +518,20 @@ class Index extends React.Component {
           </>
         )}
 
+        <button onClick={() => this.saveLocal()} title="Download current scene">Save</button>
+        <button
+          onClick={() => this.fileInput.current.click()}
+          title="Load a saved scene"
+        >
+          Load
+        </button>
+        <input
+          type="file"
+          accept=".sandspiel,application/json"
+          ref={this.fileInput}
+          style={{ display: "none" }}
+          onChange={(e) => this.loadLocal(e)}
+        />
         <button onClick={() => this.reset()}>Reset</button>
         <Link
           to={{
@@ -508,6 +541,19 @@ class Index extends React.Component {
         >
           <button>Info</button>
         </Link>
+
+        {this.state.status && (
+          <div
+            style={{
+              width: "100%",
+              fontSize: 12,
+              padding: "2px 4px",
+              overflowWrap: "anywhere",
+            }}
+          >
+            {this.state.status}
+          </div>
+        )}
 
         {/* {paused && <button onClick={() => universe.tick()}>Tick</button>} */}
         <span className="sizes">

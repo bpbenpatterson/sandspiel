@@ -1,3 +1,5 @@
+const UI_WIDTH = 200;
+
 let resize = () => {
   const canvas = document.getElementById("sand-canvas");
   const canvas2 = document.getElementById("fluid-canvas");
@@ -5,48 +7,31 @@ let resize = () => {
 
   if (!canvas || !canvas2 || !ui) return;
 
-  let screen_width = window.innerWidth;
-  let uiheight = 50;
-  let screen_height = window.innerHeight - uiheight;
+  const availWidth = Math.max(1, window.innerWidth - UI_WIDTH);
+  const availHeight = Math.max(1, window.innerHeight);
+  const dpr = Math.ceil(window.devicePixelRatio);
+  const gridAspect = canvas.width / dpr / (canvas.height / dpr);
 
-  let canvasStyle = "";
-  let uiStyle = "";
-  let adStyle = "display:none;";
-
-  if (screen_width > screen_height) {
-    if (screen_width - window.innerHeight < 400) {
-      // landscape compressed
-      canvasStyle = `height: ${window.innerHeight}px; margin:3px`;
-      uiStyle = `width: ${
-        screen_width - window.innerHeight - 12
-      }px; margin: 2px;`;
-    } else {
-      // landscape wide
-      canvasStyle = `
-       height: ${window.innerHeight}px;
-       width:${window.innerHeight}px;
-       margin:0;
-       left: auto;
-       right: 206px`;
-      uiStyle = `width: 200px; margin: 2px;`;
-      adStyle = `width: ${
-        screen_width - window.innerHeight - (206 + 150)
-      }px; margin: 1px;`;
-    }
-  } else {
-    //portrait (mobile)
-    canvasStyle = `width: ${screen_width}px; bottom:3px;`;
-    uiStyle = "";
+  // Fill the viewport at initial load; keep cells square if the window is resized.
+  let width = availWidth;
+  let height = width / gridAspect;
+  if (height > availHeight) {
+    height = availHeight;
+    width = height * gridAspect;
   }
+  const left = (availWidth - width) / 2;
+  const top = (availHeight - height) / 2;
+
+  const canvasStyle = `position: absolute; top: ${top}px; left: ${left}px; width: ${width}px; height: ${height}px; margin: 0px; box-shadow: none;`;
+  const uiStyle = `position: absolute; top: 0px; right: 0px; width: ${UI_WIDTH}px; height: 100vh; margin: 0px;`;
+
   ui.style = uiStyle;
   canvas.style = canvasStyle;
   canvas2.style = canvasStyle;
-  const adSlot = document.getElementsByClassName("adslot_1")[0];
-  if (adSlot) adSlot.style = adStyle;
 };
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', resize);
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", resize);
 } else {
   resize();
 }

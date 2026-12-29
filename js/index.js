@@ -71,16 +71,20 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-let n = 300;
-const universe = isBench ? window.u : Universe.new(n, n);
+const UI_WIDTH = 200;
+const TARGET_CELLS = 300 * 300;
+const availWidth = Math.max(1, window.innerWidth - UI_WIDTH);
+const availHeight = Math.max(1, window.innerHeight);
+const aspect = availWidth / availHeight;
+let height = Math.max(1, Math.round(Math.sqrt(TARGET_CELLS / aspect)));
+let width = Math.max(1, Math.round(height * aspect));
+const universe = isBench ? window.u : Universe.new(width, height);
 
-let width = n;
-let height = n;
 const canvas = document.getElementById("sand-canvas");
 const canvas2 = document.getElementById("fluid-canvas");
 
-canvas.height = n * Math.ceil(window.devicePixelRatio);
-canvas.width = n * Math.ceil(window.devicePixelRatio);
+canvas.height = height * Math.ceil(window.devicePixelRatio);
+canvas.width = width * Math.ceil(window.devicePixelRatio);
 
 document.getElementById("background").addEventListener("touchmove", (e) => {
   if (!window.paused) {
@@ -140,5 +144,4 @@ document.addEventListener("paste", function (event) {
   }
 });
 
-(adsbygoogle = window.adsbygoogle || []).push({});
 export { canvas, width, height, universe, reset };

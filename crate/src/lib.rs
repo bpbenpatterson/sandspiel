@@ -336,7 +336,7 @@ impl Universe {
 //private methods
 impl Universe {
     fn get_index(&self, x: i32, y: i32) -> usize {
-        (x * self.height + y) as usize
+        (y * self.width + x) as usize
     }
 
     fn get_cell(&self, x: i32, y: i32) -> Cell {
